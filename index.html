@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Developer Skill Audit</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">⌘</div><div><strong>DEV / AUDIT</strong><span>PERSONAL SKILL TRACKER</span></div></div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="exportBtn">Export JSON</button>
+      <label class="btn btn-ghost import-label">Import JSON<input id="importInput" type="file" accept=".json,application/json" hidden></label>
+      <button class="btn btn-danger-ghost" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">YOUR DEVELOPMENT BASELINE</div>
+      <h1>Build skills.<br><em>Prove them.</em></h1>
+      <p class="hero-copy">A practical audit of your software development skills. Track what you know, what you can build independently, and what needs deliberate practice.</p>
+      <div class="hero-meta"><span class="status-dot"></span> Current baseline: tutorial-heavy · practice needs work</div>
+    </section>
+
+    <section class="overview">
+      <div class="stat-card main-stat">
+        <div class="stat-label">CHECKED SKILLS</div>
+        <div class="stat-value"><span id="checkedCount">0</span><small id="totalCount">/ 0</small></div>
+        <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div>
+        <div class="stat-foot" id="overallPercent">0% reviewed</div>
+      </div>
+      <div class="stat-card"><div class="stat-label">SKILL AREAS</div><div class="stat-value" id="areaCount">12</div><div class="stat-foot">Core development domains</div></div>
+      <div class="stat-card"><div class="stat-label">DAILY STUDY TARGET</div><div class="stat-value">3<small> hrs</small></div><div class="stat-foot">45m learn · 90m practice · 30m build · 15m review</div></div>
+    </section>
+
+    <section class="guide">
+      <div><strong>How to assess yourself</strong><p>Tick a skill only if you have at least studied it. Then choose the level honestly. Tutorial-following is not the same as independent ability.</p></div>
+      <div class="level-legend">
+        <span><b>L0</b> Not studied</span><span><b>L1</b> Theory</span><span><b>L2</b> Guided</span><span><b>L3</b> Independent</span><span><b>L4</b> Project use</span><span><b>L5</b> Proficient</span>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <div><div class="eyebrow">12 DOMAINS · PRACTICAL CHECKLIST</div><h2>Skill inventory</h2></div>
+      <div class="filter-wrap"><input id="searchInput" type="search" placeholder="Search skills…"><select id="filterSelect"><option value="all">All skills</option><option value="unchecked">Not checked</option><option value="checked">Checked</option><option value="practice">Needs practice (L0–L2)</option><option value="independent">Independent+ (L3–L5)</option></select></div>
+    </div>
+    <div id="domains" class="domains"></div>
+
+    <section class="notes-panel">
+      <div class="eyebrow">REFLECTION</div><h2>Your current situation</h2>
+      <p class="muted">Write down your current learning habits, projects, blockers, and anything you want to improve.</p>
+      <div class="form-grid">
+        <label>Daily study time<select id="studyTime"><option>1 hour</option><option>2 hours</option><option selected>3 hours</option><option>4+ hours</option></select></label>
+        <label>Current learning style<select id="learningStyle"><option selected>Mostly tutorials, little practice</option><option>Balanced learning and practice</option><option>Mostly project-based</option><option>Not studying consistently</option></select></label>
+      </div>
+      <label class="full-label">Additional notes<textarea id="globalNotes" rows="5" placeholder="Example: I have followed React tutorials but haven't built a complete app without guidance…"></textarea></label>
+      <div class="save-row"><span id="saveStatus">Changes save automatically in this browser.</span><button class="btn btn-primary" id="reportBtn">Generate my audit report</button></div>
+    </section>
+
+    <section class="report-panel" id="reportPanel" hidden>
+      <div class="report-top"><div><div class="eyebrow">YOUR SNAPSHOT</div><h2>Skill audit report</h2></div><button class="btn btn-ghost" id="closeReport">Close</button></div>
+      <div id="reportContent"></div>
+      <button class="btn btn-primary" id="downloadReport">Download report (.txt)</button>
+    </section>
+    <footer>DEV / AUDIT <span>·</span> Your progress is stored locally in this browser. Export JSON to keep a backup.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

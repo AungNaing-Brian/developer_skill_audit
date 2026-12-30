@@ -1,0 +1,61 @@
+const domains = [
+["Programming Fundamentals","JavaScript and programming logic",["Variables (let, const, var)","Data types and type conversion","Operators and conditions","Loops (for, while)","Functions and arrow functions","Scope and hoisting","Arrays and array methods","Objects and destructuring","Spread and rest operators","Closures and higher-order functions","Callbacks","Promises","Async / await","Error handling (try/catch)","ES6+ modules","Basic algorithms and problem solving"]],
+["HTML & CSS","Frontend foundations",["Semantic HTML","Forms and input validation","HTML accessibility","CSS selectors and specificity","Box model","Flexbox","CSS Grid","Positioning","Responsive design","Media queries","CSS animations and transitions","CSS variables","Tailwind CSS or Bootstrap","Browser DevTools"]],
+["Frontend Development","JavaScript DOM and browser APIs",["DOM manipulation","Event handling","Event bubbling and delegation","Local storage / session storage","Fetch API","JSON handling","API error handling","Loading and empty states","Form validation","Responsive UI implementation","Browser debugging"]],
+["React Development","React fundamentals to practical development",["Components and JSX","Props","State (useState)","Event handling","Conditional rendering","Rendering lists and keys","Forms and controlled components","useEffect","useRef","Custom hooks","Context API","React Router","API integration","Component reusability","State management","Performance optimization","React project structure","Build and deployment"]],
+["Backend Development","Server-side development – Node.js / PHP / Laravel",["Backend fundamentals","HTTP request / response","REST API design","Routing","Controllers","Middleware","Business logic","Authentication","Authorization and roles","Password hashing","Input validation","File upload","Error handling","Environment variables","Logging","Pagination and filtering","API security","Backend project structure"]],
+["Database Development","MySQL / SQL / database design",["Database fundamentals","Tables and data types","Primary and foreign keys","CRUD queries","WHERE / ORDER BY / GROUP BY","JOIN (INNER / LEFT / RIGHT)","Aggregate functions","Subqueries","Relationships (1:1, 1:N, N:M)","Database normalization","Indexes","Transactions","Schema design","Migrations and seeders","Query optimization"]],
+["Git & GitHub","Version control and collaboration",["Git init and clone","Git add / commit","Git push / pull","Git branching","Merge","Conflict resolution","Pull requests","GitHub repository management","README documentation",".gitignore","Commit message practices"]],
+["Software Engineering","Professional development practices",["Problem decomposition","Debugging and root cause analysis","Clean code","DRY / KISS principles","SOLID fundamentals","Design patterns basics","MVC architecture","Separation of concerns","Project structure and architecture","Code review","Unit testing","Integration testing","Documentation","Agile / Scrum basics","Basic security practices"]],
+["Tools & Environment","Developer workflow",["VS Code","Terminal / command line","Linux basics","NPM / package management","Browser DevTools","Postman / API testing","Environment configuration","Dependency management","Build tools","GitHub workflow"]],
+["Deployment & Production","Real-world application delivery",["Frontend deployment","Backend deployment","Database hosting","Domain and DNS basics","HTTPS / SSL","Environment variables in production","Production build","Server logs","Deployment debugging","Basic CI / CD","Application maintenance"]],
+["Testing & Quality","Application reliability",["Writing test cases","Unit tests","Component tests","API tests","Integration tests","Manual testing","Edge cases","Form validation testing","Bug reproduction","Regression testing"]],
+["Professional Skills","Junior developer job readiness",["Understand requirements","Break tasks into steps","Read technical documentation","Search for technical solutions","Explain my own code","Communicate technical issues","Estimate task complexity","Work independently","Receive and apply code feedback","Build portfolio projects","Write technical README","Explain project architecture","Technical interview preparation"]]
+];
+const levels=["L0 · Not studied","L1 · Theory","L2 · Guided","L3 · Independent","L4 · Project use","L5 · Proficient"];
+const key=(d,s)=>`${d}::${s}`;
+let state=load();
+function fresh(){return {skills:{},notes:{},studyTime:"3 hours",learningStyle:"Mostly tutorials, little practice",globalNotes:""}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem("devAudit")||"{}")}}catch{return fresh()}}
+function save(){localStorage.setItem("devAudit",JSON.stringify(state));document.getElementById("saveStatus").textContent="Saved automatically · "+new Date().toLocaleTimeString()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const root=document.getElementById("domains");root.innerHTML="";
+ const q=document.getElementById("searchInput").value.toLowerCase(),filter=document.getElementById("filterSelect").value;
+ domains.forEach(([name,desc,items],i)=>{
+  const visible=items.filter(s=>{const v=state.skills[key(name,s)]||{};const checked=!!v.checked,lv=v.level||"L0";return (!q||s.toLowerCase().includes(q)||name.toLowerCase().includes(q))&&(filter==="all"||(filter==="checked"&&checked)||(filter==="unchecked"&&!checked)||(filter==="practice"&&["L0","L1","L2"].includes(lv))||(filter==="independent"&&["L3","L4","L5"].includes(lv)))});
+  if(!visible.length)return;
+  const checked=items.filter(s=>(state.skills[key(name,s)]||{}).checked).length;
+  const card=document.createElement("article");card.className="domain-card";card.innerHTML=`<div class="domain-head"><div class="domain-number">${String(i+1).padStart(2,"0")}</div><div class="domain-title"><strong>${esc(name)}</strong><small>${esc(desc)}</small></div><div class="domain-progress">${checked}/${items.length}</div><div class="chevron">⌄</div></div><div class="domain-body"></div>`;
+  const body=card.querySelector(".domain-body");
+  visible.forEach(s=>{
+   const k=key(name,s),v=state.skills[k]||{checked:false,level:"L0",detail:""};
+   const row=document.createElement("div");row.className="skill-row"+(v.checked?" done":"");
+   row.innerHTML=`<div class="skill-main"><input type="checkbox" ${v.checked?"checked":""} aria-label="Mark ${esc(s)} as studied"><span class="skill-name">${esc(s)}</span><select class="level-select" aria-label="Skill level">${levels.map((l,j)=>`<option value="L${j}" ${v.level==="L"+j?"selected":""}>${l}</option>`).join("")}</select></div><textarea class="skill-detail" rows="1" placeholder="Details: tutorial only, can do with help, built it independently…">${esc(v.detail||"")}</textarea>`;
+   const cb=row.querySelector('input[type=checkbox]'),sel=row.querySelector("select"),ta=row.querySelector("textarea");
+   cb.addEventListener("change",()=>{v.checked=cb.checked;state.skills[k]=v;row.classList.toggle("done",v.checked);save();updateStats()});
+   sel.addEventListener("change",()=>{v.level=sel.value;state.skills[k]=v;save();updateStats()});
+   ta.addEventListener("input",()=>{v.detail=ta.value;state.skills[k]=v;save()});
+   body.appendChild(row);
+  });
+  card.querySelector(".domain-head").addEventListener("click",()=>card.classList.toggle("open"));
+  if(q||filter!=="all")card.classList.add("open");
+  root.appendChild(card);
+ });
+ if(!root.children.length)root.innerHTML='<div class="empty-state">No skills match your search or filter.</div>';
+ updateStats();
+}
+function allSkills(){return domains.flatMap(([d,,items])=>items.map(s=>({domain:d,name:s,...(state.skills[key(d,s)]||{checked:false,level:"L0",detail:""})})))}
+function updateStats(){const all=allSkills(),checked=all.filter(x=>x.checked).length;document.getElementById("checkedCount").textContent=checked;document.getElementById("totalCount").textContent="/ "+all.length;document.getElementById("areaCount").textContent=domains.length;document.getElementById("overallBar").style.width=(checked/all.length*100)+"%";document.getElementById("overallPercent").textContent=Math.round(checked/all.length*100)+"% reviewed"}
+function syncForm(){document.getElementById("studyTime").value=state.studyTime;document.getElementById("learningStyle").value=state.learningStyle;document.getElementById("globalNotes").value=state.globalNotes}
+["studyTime","learningStyle","globalNotes"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{state[id]=e.target.value;save()}));
+document.getElementById("searchInput").addEventListener("input",render);document.getElementById("filterSelect").addEventListener("change",render);
+document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Delete all audit progress and notes from this browser?")){state=fresh();save();syncForm();render()}});
+document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"developer-skill-audit-backup.json")});
+document.getElementById("importInput").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.skills)throw Error();state={...fresh(),...data};save();syncForm();render();alert("Audit data imported.")}catch{alert("Could not import this JSON file.")}e.target.value=""});
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function makeReport(){const all=allSkills(),byLevel=Object.fromEntries(["L0","L1","L2","L3","L4","L5"].map(l=>[l,all.filter(x=>x.level===l).length]));const checked=all.filter(x=>x.checked).length;const practice=all.filter(x=>["L0","L1","L2"].includes(x.level));const strong=all.filter(x=>["L3","L4","L5"].includes(x.level));const grouped=domains.map(([d,,items])=>({d,items:items.map(s=>({s,...(state.skills[key(d,s)]||{level:"L0",checked:false})}))}));return {all,byLevel,checked,practice,strong,grouped}}
+document.getElementById("reportBtn").addEventListener("click",()=>{const r=makeReport(),panel=document.getElementById("reportPanel");panel.hidden=false;document.getElementById("reportContent").innerHTML=`<div class="report-grid"><div class="report-metric"><strong>${r.checked}/${r.all.length}</strong><span>Skills marked studied</span></div><div class="report-metric"><strong>${r.strong.length}</strong><span>Independent / project / proficient</span></div><div class="report-metric"><strong>${r.practice.length}</strong><span>Needs study or practice (L0–L2)</span></div></div><div class="report-list"><b>Level distribution</b><br>${levels.map((l,i)=>`${l}: ${r.byLevel["L"+i]}`).join("<br>")}<br><br><b>Priority practice areas</b><br>${r.practice.slice(0,15).map(x=>`${esc(x.domain)} — ${esc(x.name)} (${x.level})`).join("<br>")||"No L0–L2 skills recorded."}<br><br><b>Strongest recorded skills</b><br>${r.strong.map(x=>`${esc(x.domain)} — ${esc(x.name)} (${x.level})`).join("<br>")||"No independent skills recorded yet."}<br><br><b>Learning notes</b><br>Daily time: ${esc(state.studyTime)}<br>Style: ${esc(state.learningStyle)}<br>${esc(state.globalNotes).replace(/\n/g,"<br>")}</div>`;panel.scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("closeReport").addEventListener("click",()=>document.getElementById("reportPanel").hidden=true);
+document.getElementById("downloadReport").addEventListener("click",()=>{const r=makeReport();const lines=["DEVELOPER SKILL AUDIT REPORT","Generated: "+new Date().toLocaleString(),"","Checked: "+r.checked+"/"+r.all.length,"Daily study time: "+state.studyTime,"Learning style: "+state.learningStyle,"","LEVEL DISTRIBUTION",...levels.map((l,i)=>l+": "+r.byLevel["L"+i]),"","SKILLS AND NOTES",...r.grouped.flatMap(g=>["",g.d,...g.items.map(x=>`${x.level} | ${x.checked?"Studied":"Not marked"} | ${x.s}${x.detail?" — "+x.detail:""}`)]),"","ADDITIONAL NOTES",state.globalNotes];download(new Blob([lines.join("\n")],{type:"text/plain"}),"developer-skill-audit-report.txt")});
+syncForm();render();
